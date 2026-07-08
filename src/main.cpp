@@ -256,6 +256,13 @@ void opcontrol() {
     // Put more user control code here!
     // . . .
 
+    if (controller.get_digital_new_press(DIGITAL_UP)) {
+      topThing.set_value(true);
+    }
+    else if (controller.get_digital_new_press(DIGITAL_DOWN)) {
+      topThing.set_value(false);
+    }
+
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
 }
