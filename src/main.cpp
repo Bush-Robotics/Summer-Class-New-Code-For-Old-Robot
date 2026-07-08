@@ -247,6 +247,7 @@ void opcontrol() {
   pros::Controller controller (CONTROLLER_MASTER);
 
   bool match_loader_toggled = false;
+  bool hood_and_lever_toggled = false;
 
   while (true) {
     // Gives you some extras to make EZ-Template ezier
@@ -268,6 +269,12 @@ void opcontrol() {
     if (controller.get_digital_new_press(DIGITAL_Y)) {
       match_loader_toggled = !match_loader_toggled;
       match_loader.set_value(match_loader_toggled);
+    }
+
+    if (controller.get_digital_new_press(DIGITAL_R2)) {
+      hood_and_lever_toggled = !hood_and_lever_toggled;
+      lever.set_value(hood_and_lever_toggled);
+      hood.set_value(hood_and_lever_toggled);
     }
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
