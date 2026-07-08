@@ -12,5 +12,7 @@ inline pros::adi::DigitalOut match_loader ('B');
 inline pros::adi::DigitalOut lever ('C');
 inline pros::adi::DigitalOut hood ('H');
 
+inline pros::Motor intake (-11, pros::MotorGearset::blue);
+
 // inline pros::Motor intake(1);
 // inline pros::adi::DigitalIn limit_switch('A');

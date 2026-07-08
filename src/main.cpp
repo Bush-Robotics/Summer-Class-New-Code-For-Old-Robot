@@ -249,6 +249,8 @@ void opcontrol() {
   bool match_loader_toggled = false;
   bool hood_and_lever_toggled = false;
 
+  int8_t intake_direction = 0;
+
   while (true) {
     // Gives you some extras to make EZ-Template ezier
     //ez_template_extras();
@@ -276,6 +278,28 @@ void opcontrol() {
       lever.set_value(hood_and_lever_toggled);
       hood.set_value(hood_and_lever_toggled);
     }
+
+    if (controller.get_digital_new_press(DIGITAL_A)) {
+      if (intake_direction == 1) {
+        intake_direction = 0;
+      }
+      else {
+        intake_direction = 1;
+      }
+    }
+    else if (controller.get_digital_new_press(DIGITAL_X)) {
+      if (intake_direction == -1) {
+        intake_direction = 0;
+      }
+      else {
+        intake_direction = -1;
+      }
+    }
+    else if (controller.get_digital_new_press(DIGITAL_B)) {
+      intake_direction = 0;
+    }
+
+    intake.move(intake_direction * 127);
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
