@@ -8,10 +8,10 @@
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
-    {-5, -6, -7},     // Left Chassis Ports (negative port will reverse it!)
+    {-7, -8, -9},     // Left Chassis Ports (negative port will reverse it!)
     {17, 18, 19},  // Right Chassis Ports (negative port will reverse it!)
 
-    7,      // IMU Port
+    5,      // IMU Port
     3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
@@ -58,6 +58,8 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
+      {"Drive to end\n\nDrive to other end", drive_to_other_end},
+      {"Drive to end reversed\n\nDrive back from other end", drive_to_other_end_reversed},
       {"Drive\n\nDrive forward and come back", drive_example},
       {"Turn\n\nTurn 3 times.", turn_example},
       {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
@@ -155,7 +157,6 @@ void screen_print_tracker(ez::tracking_wheel *tracker, std::string name, int lin
  * and will help you debug problems you're having
  */
 void ez_screen_task() {
-  return;
   while (true) {
     // Only run this when not connected to a competition switch
     if (!pros::competition::is_connected()) {
@@ -206,8 +207,8 @@ void ez_template_extras() {
     //  When enabled:
     //  * use A and Y to increment / decrement the constants
     //  * use the arrow keys to navigate the constants
-    if (master.get_digital_new_press(DIGITAL_X))
-      chassis.pid_tuner_toggle();
+    // if (master.get_digital_new_press(DIGITAL_X))
+    //   chassis.pid_tuner_toggle();
 
     // Trigger the selected autonomous routine
     if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_DOWN)) {
@@ -217,7 +218,7 @@ void ez_template_extras() {
     }
 
     // Allow PID Tuner to iterate
-    chassis.pid_tuner_iterate();
+    // chassis.pid_tuner_iterate();
   }
 
   // Disable PID Tuner when connected to a comp switch
@@ -253,7 +254,7 @@ void opcontrol() {
 
   while (true) {
     // Gives you some extras to make EZ-Template ezier
-    //ez_template_extras();
+    ez_template_extras();
 
     chassis.opcontrol_arcade_standard(ez::SPLIT);  // Standard split arcade
 

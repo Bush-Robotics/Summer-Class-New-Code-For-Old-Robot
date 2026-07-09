@@ -2,6 +2,8 @@
 
 void default_constants();
 
+void drive_to_other_end();
+void drive_to_other_end_reversed();
 void drive_example();
 void turn_example();
 void drive_and_turn();

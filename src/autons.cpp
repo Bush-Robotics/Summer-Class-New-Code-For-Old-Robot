@@ -6,9 +6,9 @@
 /////
 
 // These are out of 127
-const int DRIVE_SPEED = 110;
-const int TURN_SPEED = 90;
-const int SWING_SPEED = 110;
+const int DRIVE_SPEED = 70;
+const int TURN_SPEED = 50;
+const int SWING_SPEED = 30;
 
 ///
 // Constants
@@ -46,6 +46,34 @@ void default_constants() {
   chassis.odom_boomerang_dlead_set(0.625);     // This handles how aggressive the end of boomerang motions are
 
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
+}
+
+void drive_to_other_end() {
+  ez::screen_print("Auton running");
+  chassis.pid_turn_set(37_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(60_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(-37_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(60_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_wait();
+}
+
+void drive_to_other_end_reversed() {
+  ez::screen_print("Auton running");
+  chassis.pid_turn_set(-37_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-60_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(37_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-60_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_wait();
 }
 
 ///
