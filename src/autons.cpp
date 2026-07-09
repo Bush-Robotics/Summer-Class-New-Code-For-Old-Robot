@@ -48,6 +48,48 @@ void default_constants() {
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
 }
 
+void pick_up_ball() {
+  ez::screen_print("Auton running");
+  chassis.odom_xyt_set(0_in, -48_in, 0_deg);
+  intake.move(127);
+  chassis.pid_turn_set({48_in, 0_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{48_in, 0_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  match_loader.set_value(true);
+  pros::delay(100);
+  match_loader.set_value(false);
+  chassis.pid_turn_set({0_in, 48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{0_in, 48_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set({-12_in, 12_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{-12_in, 12_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set({-30_in, 30_in}, rev, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{-30_in, 30_in}, rev, DRIVE_SPEED});
+  chassis.pid_wait();
+  match_loader.set_value(true);
+  top_thing.set_value(true);
+  ball_shooter.move_relative(110.0, 80);
+  pros::delay(800);
+  ball_shooter.move_relative(-110.0, 80);
+  match_loader.set_value(false);
+  top_thing.set_value(false);
+  chassis.pid_turn_set({-12_in, 12_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{-12_in, 12_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set({0_in, 48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{0_in, 48_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set(0, TURN_SPEED);
+  chassis.pid_wait();
+}
+
 void drive_to_other_end_points() {
   ez::screen_print("Auton running");
   chassis.odom_xyt_set(0_in, -48_in, 0_deg);

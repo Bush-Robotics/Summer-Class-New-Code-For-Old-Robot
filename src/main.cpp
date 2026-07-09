@@ -58,6 +58,7 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
+      {"Pick up ball\n\nDrive to other end, picking up the ball along the way", pick_up_ball},
       {"Drive to end\n\nDrive to other end", drive_to_other_end_points},
       {"Drive to end reversed\n\nDrive back from other end", drive_to_other_end_reversed_points},
       {"Drive to end\n\nDrive to other end", drive_to_other_end},
@@ -213,7 +214,7 @@ void ez_template_extras() {
     //   chassis.pid_tuner_toggle();
 
     // Trigger the selected autonomous routine
-    if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_DOWN)) {
+    if (master.get_digital(DIGITAL_L1)) {
       pros::motor_brake_mode_e_t preference = chassis.drive_brake_get();
       autonomous();
       chassis.drive_brake_set(preference);

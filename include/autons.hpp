@@ -2,6 +2,7 @@
 
 void default_constants();
 
+void pick_up_ball();
 void drive_to_other_end_points();
 void drive_to_other_end_reversed_points();
 void drive_to_other_end();
