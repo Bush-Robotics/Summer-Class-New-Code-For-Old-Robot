@@ -48,6 +48,36 @@ void default_constants() {
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
 }
 
+void drive_to_other_end_points() {
+  ez::screen_print("Auton running");
+  chassis.odom_xyt_set(0_in, -48_in, 0_deg);
+  chassis.pid_turn_set({36_in, 0_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{36_in, 0_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set({0_in, 48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{0_in, 48_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set(0, TURN_SPEED);
+  chassis.pid_wait();
+}
+
+void drive_to_other_end_reversed_points() {
+  ez::screen_print("Auton running");
+  chassis.odom_xyt_set(0_in, 48_in, 0_deg);
+  chassis.pid_turn_set({36_in, 0_in}, rev, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{36_in, 0_in}, rev, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set({0_in, -48_in}, rev, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{0_in, -48_in}, rev, DRIVE_SPEED});
+  chassis.pid_wait();
+  chassis.pid_turn_set(0, TURN_SPEED);
+  chassis.pid_wait();
+}
+
 void drive_to_other_end() {
   ez::screen_print("Auton running");
   chassis.pid_turn_set(37_deg, TURN_SPEED);

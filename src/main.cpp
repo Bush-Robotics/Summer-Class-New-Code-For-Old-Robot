@@ -58,6 +58,8 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
+      {"Drive to end\n\nDrive to other end", drive_to_other_end_points},
+      {"Drive to end reversed\n\nDrive back from other end", drive_to_other_end_reversed_points},
       {"Drive to end\n\nDrive to other end", drive_to_other_end},
       {"Drive to end reversed\n\nDrive back from other end", drive_to_other_end_reversed},
       {"Drive\n\nDrive forward and come back", drive_example},
