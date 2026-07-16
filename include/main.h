@@ -47,6 +47,8 @@
 #include "autons.hpp"
 #include "subsystems.hpp"
 
+#include "extra_math.hpp"
+
 
 /**
  * If you find doing pros::Motor() to be tedious and you'd prefer just to do

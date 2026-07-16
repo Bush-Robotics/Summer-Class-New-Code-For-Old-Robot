@@ -57,39 +57,6 @@ void default_constants() {
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
 }
 
-double sign(double x) {
-  if (x < 0.0) {
-    return -1.0;
-  }
-  else if (x > 0.0) {
-    return 1.0;
-  }
-  
-  return 0.0;
-}
-
-struct Point {
-  double x;
-  double y;
-
-  Point rotate(double t) {
-    Point new_point;
-
-    new_point.x = x * cos(t) - y * sin(t);
-    new_point.y = x * sin(t) + y * cos(t);
-
-    return new_point;
-  }
-
-  Point translate(Point shift) {
-    return {x + shift.x, y + shift.y};
-  }
-
-  double distance(Point other) {
-    return sqrt(pow(x - other.x, 2) + pow(y - other.y, 2));
-  }
-};
-
 struct SensorData {
   Point position;
   double t;
