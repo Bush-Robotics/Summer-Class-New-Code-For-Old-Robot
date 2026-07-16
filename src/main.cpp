@@ -58,6 +58,7 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
+      {"Distance sensor reset test\n\nTest distance sensor reset", distance_sensor_reset_test},
       {"Pick up ball\n\nDrive to other end, picking up the ball along the way", pick_up_ball},
       {"Drive to end\n\nDrive to other end", drive_to_other_end_points},
       {"Drive to end reversed\n\nDrive back from other end", drive_to_other_end_reversed_points},
@@ -301,6 +302,10 @@ void opcontrol() {
     }
     else if (controller.get_digital_new_press(DIGITAL_B)) {
       intake_direction = 0;
+    }
+
+    if (controller.get_digital_new_press(DIGITAL_L2)) {
+      distance_sensor_reset();
     }
 
     intake.move(intake_direction * 127);

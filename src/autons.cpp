@@ -5,6 +5,15 @@
 // https://ez-robotics.github.io/EZ-Template/
 /////
 
+const double PI = 3.14159;
+const double TAU = 2.0 * PI;
+const double MM_TO_IN = 0.0393701;
+
+const double PI_HALVES = PI / 2.0;
+const double THREE_PI_HALVES = 3.0 * PI_HALVES;
+const double PI_EIGHTHS = PI / 8.0;
+const double THREE_PI_EIGHTHS = 3.0 * PI_EIGHTHS;
+
 // These are out of 127
 const int DRIVE_SPEED = 70;
 const int TURN_SPEED = 50;
@@ -46,6 +55,183 @@ void default_constants() {
   chassis.odom_boomerang_dlead_set(0.625);     // This handles how aggressive the end of boomerang motions are
 
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
+}
+
+double sign(double x) {
+  if (x < 0.0) {
+    return -1.0;
+  }
+  else if (x > 0.0) {
+    return 1.0;
+  }
+  
+  return 0.0;
+}
+
+struct Point {
+  double x;
+  double y;
+
+  Point rotate(double t) {
+    Point new_point;
+
+    new_point.x = x * cos(t) - y * sin(t);
+    new_point.y = x * sin(t) + y * cos(t);
+
+    return new_point;
+  }
+
+  Point translate(Point shift) {
+    return {x + shift.x, y + shift.y};
+  }
+
+  double distance(Point other) {
+    return sqrt(pow(x - other.x, 2) + pow(y - other.y, 2));
+  }
+};
+
+struct SensorData {
+  Point position;
+  double t;
+  bool is_vertical;
+  uint8_t sensor_port;
+};
+
+vector<SensorData> sensors =  {
+  {{-5.3, 8}, THREE_PI_HALVES, false, LEFT_SENSOR_PORT},
+  {{3.3, 7.5}, true, PI, FRONT_SENSOR_PORT},
+  {{5.3, 7.5}, PI_HALVES, false, RIGHT_SENSOR_PORT},
+  {{4.4, -2.5}, 0.0, true, BACK_SENSOR_PORT},
+};
+
+double distance_sensor_get_axis(double wall_theta, bool wall_is_vertical, SensorData sensor_data) {
+  double robot_theta = chassis.odom_theta_get() * PI / 180.0;
+
+  double sensor_lx = sensor_data.position.x;
+  double sensor_ly = sensor_data.position.y;
+  double sensor_lt = sensor_data.t;
+  bool sensor_is_vertical = sensor_data.is_vertical;
+  pros::Distance sensor (sensor_data.sensor_port);
+
+  double sensor_wall_theta = sensor_lt - wall_theta - robot_theta;
+  double sensor_wall_axis = cos(sensor_wall_theta) * sensor.get_distance() * MM_TO_IN;
+  double sensor_center_theta;
+
+  if (sensor_is_vertical == wall_is_vertical) {
+    sensor_center_theta = atan(sensor_ly / sensor_lx) + sensor_wall_theta;
+  }
+  else {
+    sensor_center_theta = atan(-sensor_lx / sensor_ly) + sensor_wall_theta;
+  }
+
+  double sensor_center_dist = sqrt(sensor_ly * sensor_ly + sensor_lx * sensor_lx);
+  double sensor_center_axis = cos(sensor_center_theta) * sensor_center_dist;
+  double center_wall_axis = sensor_wall_axis + sensor_center_axis;
+
+  if (wall_is_vertical) {
+    ez::screen_print("y sensor: " + util::to_string_with_precision(sensor_data.sensor_port), 2);
+  }
+  else {
+    ez::screen_print("x sensor: " + util::to_string_with_precision(sensor_data.sensor_port), 1);
+  }
+
+  return center_wall_axis;
+}
+
+void distance_sensor_reset() {
+  bool negative_y = chassis.odom_y_get() < 0;
+  bool negative_x = chassis.odom_x_get() < 0;
+
+  double y_wall_angle = negative_y ? 0 : PI;
+  double x_wall_angle = negative_x ? THREE_PI_HALVES : PI_HALVES;
+
+  double y_wall_y = negative_y ? -70.5 : 70.5;
+  double x_wall_x = negative_x ? -70.5 : 70.5;
+
+  SensorData x_sensor_data = {0, 0, 0, false, 255}; 
+  SensorData y_sensor_data = {0, 0, 0, false, 255};
+
+  okapi::QAngle start_angle = okapi::degree * chassis.odom_theta_get();
+
+  while (x_sensor_data.sensor_port == 255 || y_sensor_data.sensor_port == 255) {
+    double robot_theta = chassis.odom_theta_get() * PI / 180.0;
+
+    for (int i = 0; i < sensors.size(); i++) {
+      SensorData sensor_data = sensors[i];
+      pros::Distance sensor (sensor_data.sensor_port);
+
+      if (sensor.get_distance() != sensor.get_distance()) {
+        continue;
+      }
+
+      double detection_angle = sensor_data.t - robot_theta + PI_HALVES;
+
+      double y_sight_x = sensor_data.position.x - (sensor_data.position.y - y_wall_y) / tan(detection_angle);
+
+      if (y_sight_x < 68.0 && y_sight_x > -68.0) {
+        Point aprox_robot_pos = {chassis.odom_x_get(), chassis.odom_y_get()};
+        Point aprox_sensor_pos = sensor_data.position.rotate(robot_theta).translate(aprox_robot_pos);
+
+        double expected_dist = aprox_sensor_pos.distance({y_sight_x, y_wall_y});
+
+        if(cos(sensor_data.t - y_wall_angle - robot_theta) * expected_dist > 0.0) {
+          y_sensor_data = sensor_data;
+        }
+
+        continue;
+      }
+
+      double x_sight_y = tan(detection_angle) * (x_wall_x - sensor_data.position.x) + sensor_data.position.y;
+
+      if (x_sight_y < 68.0 && x_sight_y > -68.0) {
+        Point aprox_robot_pos = {chassis.odom_x_get(), chassis.odom_y_get()};
+        Point aprox_sensor_pos = sensor_data.position.rotate(robot_theta).translate(aprox_robot_pos);
+
+        double expected_dist = aprox_sensor_pos.distance({x_wall_x, x_sight_y});
+
+        if(cos(sensor_data.t - x_wall_angle - robot_theta) * expected_dist > 0.0) {
+          x_sensor_data = sensor_data;
+        }
+
+        continue;
+      }
+    }
+
+    if (x_sensor_data.sensor_port == 255 || y_sensor_data.sensor_port == 255) {
+      x_sensor_data = {0, 0, 0, false, 255}; 
+      y_sensor_data = {0, 0, 0, false, 255};
+      chassis.pid_turn_set(okapi::degree * chassis.odom_theta_get() + 10_deg, 95);
+      chassis.pid_wait();
+    }
+  }
+
+  chassis.odom_x_set(70.5 - distance_sensor_get_axis(x_wall_angle, false, x_sensor_data));
+  if (negative_x) {
+    chassis.odom_x_set(-chassis.odom_x_get());
+  }
+
+  chassis.odom_y_set(70.5 - distance_sensor_get_axis(y_wall_angle, true, y_sensor_data));
+  if (negative_y) {
+    chassis.odom_y_set(-chassis.odom_y_get());
+  }
+
+  pros::Distance x_sensor (x_sensor_data.sensor_port);
+  pros::Distance y_sensor (y_sensor_data.sensor_port);
+  
+  ez::screen_print("x_sensor: " + util::to_string_with_precision(x_sensor.get_distance() * MM_TO_IN) +
+                    "\ny_sensor: " + util::to_string_with_precision(y_sensor.get_distance() * MM_TO_IN) +
+                    "\nx: " + util::to_string_with_precision(chassis.odom_x_get()) +
+                    "\ny: " + util::to_string_with_precision(chassis.odom_y_get()) +
+                    "\na: " + util::to_string_with_precision(chassis.odom_theta_get()),
+                    3);
+
+  chassis.pid_turn_set(start_angle, 127);
+  chassis.pid_wait();
+}
+
+void distance_sensor_reset_test() {
+  chassis.odom_xyt_set(48_in, -48_in, 0_deg);
+  distance_sensor_reset();
 }
 
 void pick_up_ball() {
