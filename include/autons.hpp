@@ -3,6 +3,7 @@
 void default_constants();
 
 void distance_sensor_reset();
+void auton_tall_robot();
 void distance_sensor_reset_test();
 void pick_up_ball();
 void drive_to_other_end_points();

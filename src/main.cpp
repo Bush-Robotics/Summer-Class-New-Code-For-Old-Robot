@@ -58,6 +58,7 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
+      {"Auton Tall Robot\n\nIt's an auton", auton_tall_robot},
       {"Distance sensor reset test\n\nTest distance sensor reset", distance_sensor_reset_test},
       {"Pick up ball\n\nDrive to other end, picking up the ball along the way", pick_up_ball},
       {"Drive to end\n\nDrive to other end", drive_to_other_end_points},
@@ -138,6 +139,11 @@ void autonomous() {
   You can do cool curved motions, but you have to give your robot the best chance
   to be consistent
   */
+
+  ball_shooter.move(-25);
+  pros::delay(200);
+
+  ball_shooter.move(0);
 
   ez::as::auton_selector.selected_auton_call();  // Calls selected auton from autonomous selector
 }

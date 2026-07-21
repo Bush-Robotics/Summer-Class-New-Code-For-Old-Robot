@@ -196,6 +196,146 @@ void distance_sensor_reset() {
   chassis.pid_wait();
 }
 
+/*
+  Tall robot's skillful, elegant, and superb auton.
+  
+This auton accomplishes amazing works such as putting 
+balls in goals, spinning, and moving with precision.
+It can do all of these tasks with exceptional consistency.
+
+O’ tallrobot, may your movements be most precise, your path-following certain and consistent
+O’ tallrobot, may you be freed from the capricious, everchanging rule of randomness
+
+This auton's prices are as follows:
+$14.99 with free shipping or $9.99 without free shipping.
+
+              Tall Robot Graveyard
+                 Death count: 6
+Rest in peace Tall Robot I (cause of death: blood loss)
+Rest in peace Tall Robot II (cause of death: heart attack)
+Rest in peace Tall Robot III (cause of death: kidney failure)
+Rest in peace Tall Robot IV (cause of death: overexertion)
+Rest in peace Tall Robot V (cause of death: overexhaustion)
+Rest in peace Tall Robot VI (cause of death: took his own life)
+
+*/
+void auton_tall_robot() {
+  chassis.odom_xyt_set(50_in, -15_in, 180_deg);
+
+  //go down to bottom ball loader's y coords
+  chassis.pid_turn_set({50_in, -48_in}, fwd, TURN_SPEED); 
+  chassis.pid_wait();
+  chassis.pid_odom_set({{50_in, -48_in}, fwd, DRIVE_SPEED}); 
+  chassis.pid_wait();
+
+  match_loader.set_value(true);
+
+  //ram into ball loader and load balls
+  chassis.pid_turn_set({68_in, -48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.drive_set(31, 31); 
+  pros::delay(800);
+
+  chassis.pid_turn_set({20_in, -48_in}, rev, TURN_SPEED);
+  chassis.pid_wait();
+  
+  intake.move(127);
+  pros::delay(500);
+
+  //drive to bottom ball placement place and place balls into it
+  top_thing.set_value(true);
+
+  chassis.drive_set(-63, -63);
+  pros::delay(800);
+
+  ball_shooter.move_relative(110.0, 80);
+  pros::delay(800);
+  ball_shooter.move_relative(-110.0, 80);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+  match_loader.set_value(false);
+  
+  chassis.odom_xy_set(27.5_in, -48_in);
+  
+  //drive out of the placement place
+  chassis.pid_turn_set({36_in, -48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{36_in, -48_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+
+  chassis.pid_turn_set({36_in, -36_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{36_in, -36_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  
+  //grab balls
+  chassis.pid_turn_set({18_in, -18_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{18_in, -18_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  
+  //move away from balls
+  chassis.pid_turn_set({24_in, -24_in}, rev, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{24_in, -24_in}, rev, DRIVE_SPEED});
+  chassis.pid_wait();
+  
+  top_thing.set_value(false);
+  
+  //turn around and shoot balls into middle goal
+  chassis.pid_turn_relative_set(180_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{12_in, -12_in}, rev, DRIVE_SPEED});
+  chassis.pid_wait();
+  
+  ball_shooter.move_relative(110.0, 40);
+  pros::delay(800);
+  ball_shooter.move_relative(-110.0, 40);
+  
+  //drive out of middle goal area
+  chassis.pid_turn_set({21_in, -21_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{21_in, -21_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  
+  //intake upper middle field balls
+  chassis.pid_turn_set({21_in, 30_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{21_in, 30_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+  
+  chassis.pid_turn_set({39_in, 48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_odom_set({{39_in, 48_in}, fwd, DRIVE_SPEED});
+  chassis.pid_wait();
+
+  match_loader.set_value(true);
+
+  //ram into ball loader and load balls
+  chassis.pid_turn_set({68_in, 48_in}, fwd, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.drive_set(31, 31);
+  pros::delay(800);
+
+  chassis.pid_turn_set({20_in, 48_in}, rev, TURN_SPEED);
+  
+  intake.move(127);
+  pros::delay(500);
+
+  //drive to top ball placement place and place balls into it
+  top_thing.set_value(true);
+
+  chassis.drive_set(-63, -63);
+  pros::delay(800);
+
+  ball_shooter.move_relative(110.0, 80);
+  pros::delay(800);
+  ball_shooter.move_relative(-110.0, 80);
+
+  match_loader.set_value(false);
+  
+  chassis.odom_xy_set(27.5_in, 48_in);
+}
+
 void distance_sensor_reset_test() {
   chassis.odom_xyt_set(48_in, -48_in, 0_deg);
   distance_sensor_reset();
