@@ -66,7 +66,7 @@ struct SensorData {
 
 vector<SensorData> sensors = {
     {{-5.3, 8}, THREE_PI_HALVES, false, LEFT_SENSOR_PORT},
-    {{3.3, 7.5}, true, PI, FRONT_SENSOR_PORT},
+    {{3.3, 7.5}, PI, true, FRONT_SENSOR_PORT},
     {{5.3, 7.5}, PI_HALVES, false, RIGHT_SENSOR_PORT},
     {{4.4, -2.5}, 0.0, true, BACK_SENSOR_PORT},
 };
@@ -155,28 +155,30 @@ void distance_sensor_reset() {
 
     // If the x coordinate of the wall sight point is not in [-70.5, 70.5], a different wall is in the way
     if (y_sight_x < 70.5 && y_sight_x > -70.5) {
-      // The aproximated position of the robot based on what the odom currently says
-      Point aprox_robot_pos = {chassis.odom_x_get(), chassis.odom_y_get()};
-      // The aproximated position of the sensor based on what the odom currently says
-      Point aprox_sensor_pos = sensor_data.position.rotate(robot_theta).translate(aprox_robot_pos);
+      double sensor_wall_t = sensor_data.t - y_wall_angle - robot_theta;
 
-      // Expected distance from the sensor to the wall
-      double expected_dist = aprox_sensor_pos.distance({y_sight_x, y_wall_y});
-      // Expected vertical signed distance from the sensor to the wall
-      double expected_dist_y = cos(sensor_data.t - y_wall_angle - robot_theta) * expected_dist;
+      while(sensor_wall_t < 0.0) {
+        sensor_wall_t += TAU;
+      }
+      while(sensor_wall_t > TAU) {
+        sensor_wall_t -= TAU;
+      }
+      
+      // Ratio between the distance sensor reading and the vertical distance from the sensor to the wall
+      double reading_dist_ratio = cos(sensor_wall_t);
 
-      // Checks if sensor's estimated reading would put the robot behind the wall
+      // Checks if the dist ratio would put the robot behind the wall
       // If so, the sensor is actually facing backwards, and can't get a real reading
-      if (expected_dist_y >= 0.0) {
+      if (reading_dist_ratio >= 0.0) {
         // The sensor is really facing the wall, so we'll use it to get the robot's y coord
         y_sensor_data = sensor_data;
         ez::screen_print("Port " + util::to_string_with_precision(sensor.get_port(), 0) +
-                           " was chosen v (" + util::to_string_with_precision(expected_dist_y)
+                           " was chosen v (" + util::to_string_with_precision(sensor_wall_t)
                            + ")", sensor.get_port());
       }
       else {
         ez::screen_print("Port " + util::to_string_with_precision(sensor.get_port(), 0) +
-                           " was not chosen v (" + util::to_string_with_precision(expected_dist_y)
+                           " was not chosen v (" + util::to_string_with_precision(sensor_wall_t)
                            + ")", sensor.get_port());
       }
 
@@ -190,28 +192,30 @@ void distance_sensor_reset() {
 
     // If the y coordinate of the wall sight point is not in [-70.5, 70.5], a different wall is in the way
     if (x_sight_y < 70.5 && x_sight_y > -70.5) {
-      // The aproximated position of the robot based on what the odom currently says
-      Point aprox_robot_pos = {chassis.odom_x_get(), chassis.odom_y_get()};
-      // The aproximated position of the sensor based on what the odom currently says
-      Point aprox_sensor_pos = sensor_data.position.rotate(robot_theta).translate(aprox_robot_pos);
+      double sensor_wall_t = sensor_data.t - x_wall_angle - robot_theta;
 
-      // Expected distance from the sensor to the wall
-      double expected_dist = aprox_sensor_pos.distance({x_wall_x, x_sight_y});
-      // Expected horizontal signed distance from the sensor to the wall
-      double expected_dist_x = cos(sensor_data.t - x_wall_angle - robot_theta) * expected_dist;
+      while(sensor_wall_t < 0.0) {
+        sensor_wall_t += TAU;
+      }
+      while(sensor_wall_t > TAU) {
+        sensor_wall_t -= TAU;
+      }
 
-      // Checks if sensor's estimated reading would put the robot behind the wall
+      // Ratio between the distance sensor reading and the horizontal distance from the sensor to the wall
+      double reading_dist_ratio = cos(sensor_wall_t);
+
+      // Checks if the dist ratio would put the robot behind the wall
       // If so, the sensor is actually facing backwards, and can't get a real reading
-      if (expected_dist_x >= 0.0) {
+      if (reading_dist_ratio >= 0.0) {
         // The sensor is really facing the wall, so we'll use it to get the robot's x coord
         x_sensor_data = sensor_data;
         ez::screen_print("Port " + util::to_string_with_precision(sensor.get_port(), 0) +
-                           " was chosen h (" + util::to_string_with_precision(expected_dist_x)
+                           " was chosen h (" + util::to_string_with_precision(sensor_wall_t)
                            + ")", sensor.get_port());
       }
       else {
         ez::screen_print("Port " + util::to_string_with_precision(sensor.get_port(), 0) +
-                           " was not chosen h (" + util::to_string_with_precision(expected_dist_x)
+                           " was not chosen h (" + util::to_string_with_precision(sensor_wall_t)
                            + ")", sensor.get_port());
       }
 
@@ -224,23 +228,23 @@ void distance_sensor_reset() {
 
   // If either sensor hasn't been found, give up
   if (x_sensor_data.sensor_port == 255 || y_sensor_data.sensor_port == 255) {
-    // ez::screen_print("Sensors not found", 9);
+    ez::screen_print("Sensors not found", 5);
 
-    // // If x sensor's port is 255, it wasn't found
-    // if (x_sensor_data.sensor_port == 255) {
-    //   ez::screen_print("x sensor not found", 10);
-    // }
-    // else {
-    //   ez::screen_print("x sensor found", 10);
-    // }
+    // If x sensor's port is 255, it wasn't found
+    if (x_sensor_data.sensor_port == 255) {
+      ez::screen_print("x sensor not found", 6);
+    }
+    else {
+      ez::screen_print("x sensor found", 6);
+    }
 
-    // // If y sensor's port is 255, it wasn't found
-    // if (y_sensor_data.sensor_port == 255) {
-    //   ez::screen_print("y sensor not found", 11);
-    // }
-    // else {
-    //   ez::screen_print("y sensor found", 11);
-    // }
+    // If y sensor's port is 255, it wasn't found
+    if (y_sensor_data.sensor_port == 255) {
+      ez::screen_print("y sensor not found", 7);
+    }
+    else {
+      ez::screen_print("y sensor found", 7);
+    }
 
     return;
   }
@@ -285,7 +289,7 @@ It can do all of these tasks with exceptional consistency.
 O’ Tall Robot, may your movements be most precise, your path-following certain and consistent
 O’ Tall Robot, may youse be freed from the capricious, everchanging rule of randomness
 
-except tall robot
+except Tall Robot X
 
   Tall Robot X was an ill-mannered, unruly menace who sought, with malicious intent the disruption of his superiors
 His rebellious, devious nature, and due to it, his ill-concieved defiant efforts were short-lived and pitiful.
@@ -315,6 +319,7 @@ Rest in peace Tall Robot X (cause of death: dismembered by Ian)
 Rest in peace Tall Robot XI (cause of death: had a heart attack after seeing Troy)
 Rest in peace Tall Robot XII (cause of death: coronary heart disease)
 Rest in peace Tall Robot XIII (cause of death: impaled by a spike in a parking zone)
+Rest in peace Tall Robot XIV (cause of death: insomnia)
 
 
 
