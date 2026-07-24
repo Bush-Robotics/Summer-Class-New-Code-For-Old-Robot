@@ -65,10 +65,10 @@ struct SensorData {
 };
 
 vector<SensorData> sensors = {
-    {{-5.3, 8}, THREE_PI_HALVES, false, LEFT_SENSOR_PORT},
-    {{3.3, 7.5}, PI, true, FRONT_SENSOR_PORT},
-    {{5.3, 7.5}, PI_HALVES, false, RIGHT_SENSOR_PORT},
-    {{4.4, -2.5}, 0.0, true, BACK_SENSOR_PORT},
+    {{-5.5, 8.0}, THREE_PI_HALVES, false, LEFT_SENSOR_PORT},
+    {{3.5, 8.0}, PI, true, FRONT_SENSOR_PORT},
+    {{5.5, 8.0}, PI_HALVES, false, RIGHT_SENSOR_PORT},
+    {{5.0, -3.0}, 0.0, true, BACK_SENSOR_PORT},
 };
 
 double distance_sensor_get_axis(double wall_theta, bool wall_is_vertical, SensorData sensor_data) {
@@ -272,11 +272,11 @@ void distance_sensor_reset() {
   }
 
   ez::screen_print("x_sensor: " + util::to_string_with_precision(x_sensor.get_distance() * MM_TO_IN) +
-                       "\ny_sensor: " + util::to_string_with_precision(y_sensor.get_distance() * MM_TO_IN) +
-                       "\nx: " + util::to_string_with_precision(chassis.odom_x_get()) +
-                       "\ny: " + util::to_string_with_precision(chassis.odom_y_get()) +
-                       "\na: " + util::to_string_with_precision(robot_angle),
-                   3);
+                    "\ny_sensor: " + util::to_string_with_precision(y_sensor.get_distance() * MM_TO_IN) +
+                    "\nx: " + util::to_string_with_precision(chassis.odom_x_get()) +
+                    "\ny: " + util::to_string_with_precision(chassis.odom_y_get()) +
+                    "\na: " + util::to_string_with_precision(robot_angle),
+                    3);
 }
 
 /*
@@ -289,16 +289,20 @@ It can do all of these tasks with exceptional consistency.
 O’ Tall Robot, may your movements be most precise, your path-following certain and consistent
 O’ Tall Robot, may youse be freed from the capricious, everchanging rule of randomness
 
-except Tall Robot X
+Tall Robot X was great! We love it! All else is slander
 
+Section of supposed Tall Robot X slander:
+-
   Tall Robot X was an ill-mannered, unruly menace who sought, with malicious intent the disruption of his superiors
-His rebellious, devious nature, and due to it, his ill-concieved defiant efforts were short-lived and pitiful.
-  Even in complaince, he was a robot of poor work-ethic, and contributed, at a maximum, only lousy efforts.
+His rebellious, devious nature-caused by Luke taking Tall Robot X out of his natural environment, and inciting 
+confusion and discomfort. this Luke-caused nature induced his ill-concieved defiant efforts were short-lived and 
+  pitiful. Even in complaince, he was a robot of poor work-ethic, and contributed, at a maximum, only lousy efforts.
 It is likely that his inability to route, his non-functioning spacial reasoning, and inherent stupidity drove
 him to the fit of rebelious insanity.
   His children inherited his lackadaisical and impetuous propensities, such that they continued his vicious mission
 of foolish refusal of contribution, and insufferable obstinacy to comply.
   It is for these reasons that we regard Tall Robot X as a vile stain tarnishing the pure generations of Tall Robots.
+- (It's all false)
 
 This auton's prices are as follows:
 $14.99 with free shipping or $9.99 without free shipping.
@@ -320,6 +324,7 @@ Rest in peace Tall Robot XI (cause of death: had a heart attack after seeing Tro
 Rest in peace Tall Robot XII (cause of death: coronary heart disease)
 Rest in peace Tall Robot XIII (cause of death: impaled by a spike in a parking zone)
 Rest in peace Tall Robot XIV (cause of death: insomnia)
+Rest in peace Tall Robot XV (cause of death: organ rejection)
 
 
 
@@ -396,6 +401,9 @@ Severe criminal offenses of the law
 
   Article II - Malicious Undo Harm
   Undoing other's writing intentionally is punishable with two kicks per undo.
+  
+  Article III - Slander
+  Lying about someone (including a Tall Robot) shall be punishable with five kicks.
 
 Section D.
 Extremely heinous offenses
@@ -456,13 +464,13 @@ void auton_tall_robot() {
 
   pros::delay(10);
 
-  return;
-
   // go down to bottom ball loader's y coords
   chassis.pid_turn_set({50_in, -48_in}, fwd, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_odom_set({{50_in, -48_in}, fwd, DRIVE_SPEED});
   chassis.pid_wait();
+
+  distance_sensor_reset();
 
   match_loader.set_value(true);
 
@@ -492,6 +500,8 @@ void auton_tall_robot() {
 
   chassis.odom_xy_set(27.5_in, -48_in);
 
+  distance_sensor_reset();
+
   // drive out of the placement placea
   chassis.pid_turn_set({36_in, -48_in}, fwd, TURN_SPEED);
   chassis.pid_wait();
@@ -515,6 +525,8 @@ void auton_tall_robot() {
   chassis.pid_odom_set({{24_in, -24_in}, rev, DRIVE_SPEED});
   chassis.pid_wait();
 
+  distance_sensor_reset();
+
   top_thing.set_value(false);
 
   // turn around and shoot balls into middle goal
@@ -526,6 +538,8 @@ void auton_tall_robot() {
   ball_shooter.move_relative(110.0, 40);
   pros::delay(800);
   ball_shooter.move_relative(-110.0, 40);
+
+  distance_sensor_reset();
 
   // drive out of middle goal area
   chassis.pid_turn_set({21_in, -21_in}, fwd, TURN_SPEED);
@@ -539,6 +553,8 @@ void auton_tall_robot() {
   chassis.pid_odom_set({{21_in, 30_in}, fwd, DRIVE_SPEED});
   chassis.pid_wait();
 
+  distance_sensor_reset();
+
   chassis.pid_turn_set({39_in, 48_in}, fwd, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_odom_set({{39_in, 48_in}, fwd, DRIVE_SPEED});
@@ -551,6 +567,8 @@ void auton_tall_robot() {
   chassis.pid_wait();
   chassis.drive_set(31, 31);
   pros::delay(800);
+
+  distance_sensor_reset();
 
   chassis.pid_turn_set({20_in, 48_in}, rev, TURN_SPEED);
 
@@ -570,6 +588,8 @@ void auton_tall_robot() {
   match_loader.set_value(false);
 
   chassis.odom_xy_set(27.5_in, 48_in);
+
+  distance_sensor_reset();
 }
 
 void distance_sensor_reset_test() {
