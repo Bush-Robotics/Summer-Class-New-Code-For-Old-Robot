@@ -458,19 +458,11 @@ Voting Procedures and Governmental Power
 void auton_tall_robot() {
   chassis.odom_xyt_set(50_in, -13_in, 180_deg);
 
-  pros::delay(10);
-
-  distance_sensor_reset();
-
-  pros::delay(10);
-
   // go down to bottom ball loader's y coords
   chassis.pid_turn_set({50_in, -48_in}, fwd, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_odom_set({{50_in, -48_in}, fwd, DRIVE_SPEED});
   chassis.pid_wait();
-
-  distance_sensor_reset();
 
   match_loader.set_value(true);
 
@@ -500,8 +492,6 @@ void auton_tall_robot() {
 
   chassis.odom_xy_set(27.5_in, -48_in);
 
-  distance_sensor_reset();
-
   // drive out of the placement placea
   chassis.pid_turn_set({36_in, -48_in}, fwd, TURN_SPEED);
   chassis.pid_wait();
@@ -525,8 +515,6 @@ void auton_tall_robot() {
   chassis.pid_odom_set({{24_in, -24_in}, rev, DRIVE_SPEED});
   chassis.pid_wait();
 
-  distance_sensor_reset();
-
   top_thing.set_value(false);
 
   // turn around and shoot balls into middle goal
@@ -538,8 +526,6 @@ void auton_tall_robot() {
   ball_shooter.move_relative(110.0, 40);
   pros::delay(800);
   ball_shooter.move_relative(-110.0, 40);
-
-  distance_sensor_reset();
 
   // drive out of middle goal area
   chassis.pid_turn_set({21_in, -21_in}, fwd, TURN_SPEED);
@@ -553,8 +539,6 @@ void auton_tall_robot() {
   chassis.pid_odom_set({{21_in, 30_in}, fwd, DRIVE_SPEED});
   chassis.pid_wait();
 
-  distance_sensor_reset();
-
   chassis.pid_turn_set({39_in, 48_in}, fwd, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_odom_set({{39_in, 48_in}, fwd, DRIVE_SPEED});
@@ -567,8 +551,6 @@ void auton_tall_robot() {
   chassis.pid_wait();
   chassis.drive_set(31, 31);
   pros::delay(800);
-
-  distance_sensor_reset();
 
   chassis.pid_turn_set({20_in, 48_in}, rev, TURN_SPEED);
 
@@ -588,8 +570,6 @@ void auton_tall_robot() {
   match_loader.set_value(false);
 
   chassis.odom_xy_set(27.5_in, 48_in);
-
-  distance_sensor_reset();
 }
 
 void distance_sensor_reset_test() {
