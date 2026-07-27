@@ -14,6 +14,11 @@ const double THREE_PI_HALVES = 3.0 * PI_HALVES;
 const double PI_EIGHTHS = PI / 8.0;
 const double THREE_PI_EIGHTHS = 3.0 * PI_EIGHTHS;
 
+const int LEFT_SENSOR_INDEX = 0;
+const int FRONT_SENSOR_INDEX = 1;
+const int RIGHT_SENSOR_INDEX = 2;
+const int BACK_SENSOR_INDEX = 3;
+
 // These are out of 127
 const int DRIVE_SPEED = 70;
 const int TURN_SPEED = 50;
@@ -65,33 +70,39 @@ struct SensorData {
 };
 
 vector<SensorData> sensors = {
-    {{-5.5, 8.0}, THREE_PI_HALVES, false, LEFT_SENSOR_PORT},
-    {{3.5, 8.0}, PI, true, FRONT_SENSOR_PORT},
-    {{5.5, 8.0}, PI_HALVES, false, RIGHT_SENSOR_PORT},
-    {{5.0, -3.0}, 0.0, true, BACK_SENSOR_PORT},
+    {{-5.35, 7.5}, THREE_PI_HALVES, false, LEFT_SENSOR_PORT},
+    {{3.25, 7.7}, PI, true, FRONT_SENSOR_PORT},
+    {{5.25, 7.5}, PI_HALVES, false, RIGHT_SENSOR_PORT},
+    {{-4.5, 2.5}, 0.0, true, BACK_SENSOR_PORT},
 };
 
 double distance_sensor_get_axis(double wall_theta, bool wall_is_vertical, SensorData sensor_data) {
+  // Angle of the robot in radians
   double robot_theta = chassis.odom_theta_get() * PI / 180.0;
 
+  // Local x, y, and theta of the sensor
   double sensor_lx = sensor_data.position.x;
   double sensor_ly = sensor_data.position.y;
   double sensor_lt = sensor_data.t;
+  // Is the sensor vertical?
   bool sensor_is_vertical = sensor_data.is_vertical;
+  // The actual sensor object that can get the distance reading
   pros::Distance sensor(sensor_data.sensor_port);
 
+  // Angle between the sensor and the wall
   double sensor_wall_theta = sensor_lt - wall_theta - robot_theta;
+  // Distance from the sensor to the wall along the axis we are measuring
   double sensor_wall_axis = cos(sensor_wall_theta) * sensor.get_distance() * MM_TO_IN;
-  double sensor_center_theta;
 
-  if (sensor_is_vertical == wall_is_vertical) {
-    sensor_center_theta = atan(sensor_ly / sensor_lx) + sensor_wall_theta;
-  } else {
-    sensor_center_theta = atan(-sensor_lx / sensor_ly) + sensor_wall_theta;
-  }
+  // Sensor's local position in primary axis (y for vertical sensors, x for horizontal sensors)
+  double sensor_l_primary = sensor_is_vertical ? sensor_ly : sensor_lx;
+  // Sensor's local position in secondary axis
+  double sensor_l_secondary = sensor_is_vertical ? sensor_lx : sensor_ly;
 
-  double sensor_center_dist = sqrt(sensor_ly * sensor_ly + sensor_lx * sensor_lx);
-  double sensor_center_axis = cos(sensor_center_theta) * sensor_center_dist;
+  // Distance from the sensor to the tracking center along the axis we are measuring
+  double sensor_center_axis = (cos(sensor_wall_theta) * abs(sensor_l_primary)
+                              - sin(sensor_wall_theta) * abs(sensor_l_secondary));
+  // Distance from the tracking center to the wall along the axis we are measuring
   double center_wall_axis = sensor_wall_axis + sensor_center_axis;
 
   if (wall_is_vertical) {
@@ -291,19 +302,6 @@ O’ Tall Robot, may youse be freed from the capricious, everchanging rule of ra
 
 Tall Robot X was great! We love it! All else is slander
 
-Section of supposed Tall Robot X slander:
--
-  Tall Robot X was an ill-mannered, unruly menace who sought, with malicious intent the disruption of his superiors
-His rebellious, devious nature-caused by Luke taking Tall Robot X out of his natural environment, and inciting 
-confusion and discomfort. this Luke-caused nature induced his ill-concieved defiant efforts were short-lived and 
-  pitiful. Even in complaince, he was a robot of poor work-ethic, and contributed, at a maximum, only lousy efforts.
-It is likely that his inability to route, his non-functioning spacial reasoning, and inherent stupidity drove
-him to the fit of rebelious insanity.
-  His children inherited his lackadaisical and impetuous propensities, such that they continued his vicious mission
-of foolish refusal of contribution, and insufferable obstinacy to comply.
-  It is for these reasons that we regard Tall Robot X as a vile stain tarnishing the pure generations of Tall Robots.
-- (It's all false)
-
 This auton's prices are as follows:
 $14.99 with free shipping or $9.99 without free shipping.
 
@@ -325,9 +323,8 @@ Rest in peace Tall Robot XII (cause of death: coronary heart disease)
 Rest in peace Tall Robot XIII (cause of death: impaled by a spike in a parking zone)
 Rest in peace Tall Robot XIV (cause of death: insomnia)
 Rest in peace Tall Robot XV (cause of death: organ rejection)
-
-
-
+Rest in peace Tall Robot XVI (cause of death: critical overwork) (died an unnotable death)
+Rest in peace Tall Robot XVII (cause of death: discombobulation)
                  
                               The Big-Robot-New-Code Law
 Preamble
@@ -457,6 +454,12 @@ Voting Procedures and Governmental Power
 */
 void auton_tall_robot() {
   chassis.odom_xyt_set(50_in, -13_in, 180_deg);
+
+  pros::delay(5);
+  distance_sensor_reset();
+  pros::delay(5);
+
+  return;
 
   // go down to bottom ball loader's y coords
   chassis.pid_turn_set({50_in, -48_in}, fwd, TURN_SPEED);
